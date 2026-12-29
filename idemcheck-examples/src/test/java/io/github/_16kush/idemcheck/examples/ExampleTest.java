@@ -27,8 +27,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @SpringBootTest(classes = OrderApp.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public abstract class ExampleTest {
 
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine");
-    static final KafkaContainer KAFKA = new KafkaContainer("apache/kafka:4.0.0");
+    protected static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine");
+    protected static final KafkaContainer KAFKA = new KafkaContainer("apache/kafka:4.0.0");
 
     static {
         POSTGRES.start();

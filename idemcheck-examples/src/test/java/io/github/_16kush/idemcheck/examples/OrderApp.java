@@ -27,6 +27,14 @@ public class OrderApp {
             this.timeline.set(timeline);
         }
 
+        public FaultPlan plan() {
+            return plan.get();
+        }
+
+        public Timeline timeline() {
+            return timeline.get();
+        }
+
         public void clear() {
             install(FaultPlan.none(), new Timeline(Redactor.defaults()));
         }
@@ -45,7 +53,7 @@ public class OrderApp {
             public Object postProcessAfterInitialization(Object bean, String name) {
                 if (bean instanceof DataSource dataSource) {
                     Faults f = faults.getObject();
-                    return FaultyDataSource.wrap(dataSource, f.plan::get, f.timeline::get);
+                    return FaultyDataSource.wrap(dataSource, f::plan, f::timeline);
                 }
                 return bean;
             }
