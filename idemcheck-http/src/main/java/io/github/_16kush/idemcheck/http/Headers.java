@@ -1,5 +1,6 @@
 package io.github._16kush.idemcheck.http;
 
+import io.github._16kush.idemcheck.core.RequestContext;
 import java.net.http.HttpHeaders;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -9,7 +10,7 @@ import java.util.Set;
 final class Headers {
 
     /** Header carrying the harness request id from the shooter to the proxy and the timeline. */
-    static final String REQUEST_ID = "X-Idemcheck-Request";
+    static final String REQUEST_ID = RequestContext.HEADER;
 
     /** Hop-by-hop or computed headers that HttpClient refuses to set, or that the server recomputes. */
     static final Set<String> NOT_FORWARDED = Set.of(
