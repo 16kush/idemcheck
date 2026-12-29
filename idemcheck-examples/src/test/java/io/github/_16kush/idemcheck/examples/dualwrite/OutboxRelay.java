@@ -2,6 +2,7 @@ package io.github._16kush.idemcheck.examples.dualwrite;
 
 import io.github._16kush.idemcheck.examples.OrderApp;
 import io.github._16kush.idemcheck.kafka.FaultyProducer;
+import io.github._16kush.idemcheck.kafka.TraceParent;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
@@ -35,11 +36,14 @@ public class OutboxRelay {
     public void publishPending() throws Exception {
         Producer<String, String> producer = FaultyProducer.wrap(events, faults.plan(), faults.timeline());
         List<Map<String, Object>> pending = jdbc.queryForList(
-                "select id, event_id, topic, msg_key, payload from outbox where published_at is null order by id");
+                "select id, event_id, topic, msg_key, payload, traceparent from outbox where published_at is null order by id");
         for (Map<String, Object> row : pending) {
             ProducerRecord<String, String> record = new ProducerRecord<>(
                     (String) row.get("topic"), (String) row.get("msg_key"), (String) row.get("payload"));
             record.headers().add(Events.EVENT_ID, row.get("event_id").toString().getBytes(StandardCharsets.UTF_8));
+            if (row.get("traceparent") != null) {
+                record.headers().add(TraceParent.HEADER, ((String) row.get("traceparent")).getBytes(StandardCharsets.UTF_8));
+            }
             producer.send(record).get();
             jdbc.update("update outbox set published_at = now() where id = ?", row.get("id"));
         }

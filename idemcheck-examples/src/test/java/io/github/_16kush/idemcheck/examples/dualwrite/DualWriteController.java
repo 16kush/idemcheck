@@ -51,12 +51,14 @@ class DualWriteController {
 
     @PostMapping("/fixed/orders")
     public ResponseEntity<String> fixed(@RequestHeader("X-Client-Id") String client,
-            @RequestHeader("Idempotency-Key") String key, @RequestBody String payload) {
+            @RequestHeader("Idempotency-Key") String key,
+            @RequestHeader(name = "traceparent", required = false) String traceparent, @RequestBody String payload) {
         List<Long> claimed = transaction.execute(status -> {
             List<Long> ids = claim("dual_order_fixed", client, key, payload);
             if (!ids.isEmpty()) {
-                jdbc.update("insert into outbox (event_id, topic, msg_key, payload) values (?, ?, ?, ?)",
-                        UUID.randomUUID(), Events.TOPIC, key, payload);
+                // The relay runs later on another thread, so the trace has to travel in the row.
+                jdbc.update("insert into outbox (event_id, topic, msg_key, payload, traceparent) values (?, ?, ?, ?, ?)",
+                        UUID.randomUUID(), Events.TOPIC, key, payload, traceparent);
             }
             return ids;
         });
