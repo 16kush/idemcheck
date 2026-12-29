@@ -23,6 +23,7 @@
     <modules>
         <module>idemcheck-core</module>
         <module>idemcheck-jdbc</module>
+        <module>idemcheck-http</module>
     </modules>
 
     <properties>
