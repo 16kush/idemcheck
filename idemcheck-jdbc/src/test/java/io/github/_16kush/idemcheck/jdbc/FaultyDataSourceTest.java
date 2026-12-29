@@ -98,4 +98,15 @@ class FaultyDataSourceTest {
                 .isExactlyInstanceOf(SQLException.class)
                 .hasMessage("syntax error");
     }
+
+    @Test
+    void aLongLivedDataSourcePicksUpTheCurrentPlanForEachConnection() throws SQLException {
+        java.util.concurrent.atomic.AtomicReference<FaultPlan> current = new java.util.concurrent.atomic.AtomicReference<>(FaultPlan.none());
+        DataSource dataSource = FaultyDataSource.wrap(fakeDataSource(), current::get, () -> timeline);
+
+        dataSource.getConnection().commit();
+        current.set(FaultPlan.of(1, 1, List.of(new Fault.Crash(AFTER_COMMIT, 1))));
+
+        assertThatThrownBy(() -> dataSource.getConnection().commit()).isInstanceOf(InjectedCrashException.class);
+    }
 }

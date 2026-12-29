@@ -67,4 +67,20 @@ class ShooterTest {
                     assertThat(e.attributes()).containsEntry("Idempotency-Key", "key-42");
                 });
     }
+
+    @Test
+    void variantsOfARequestAreSentAsTheirOwnIds() throws Exception {
+        try (PaymentStub stub = new PaymentStub(true);
+             HttpClient client = HttpClient.newHttpClient()) {
+            HttpRequest.Builder base = HttpRequest.newBuilder(stub.uri().resolve("/payments")).header("Idempotency-Key", "key-7");
+            List<HttpRequest> requests = List.of(
+                    base.copy().POST(HttpRequest.BodyPublishers.ofString("{\"amount\":1000}")).build(),
+                    base.copy().POST(HttpRequest.BodyPublishers.ofString("{\"amount\":9999}")).build());
+
+            List<Shooter.Result> results = new Shooter(client, timeline, Duration.ofSeconds(10)).fire(requests, Schedule.of(1, 2));
+
+            assertThat(results).extracting(Shooter.Result::requestId).containsExactly(0, 1);
+            assertThat(results).extracting(Shooter.Result::body).containsOnly("payment 1");
+        }
+    }
 }

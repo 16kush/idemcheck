@@ -15,6 +15,13 @@ public final class RequestContext {
     /** Request id used when work happens outside any harness request. */
     public static final int NONE = -1;
 
+    /**
+     * HTTP header carrying the request id from the shooter to the service. A service under test
+     * reads it in a filter and runs the request inside {@link #call}, so its JDBC and Kafka events
+     * land on the same timeline row as the client's.
+     */
+    public static final String HEADER = "X-Idemcheck-Request";
+
     private static final ThreadLocal<Integer> CURRENT = new ThreadLocal<>();
 
     private RequestContext() {

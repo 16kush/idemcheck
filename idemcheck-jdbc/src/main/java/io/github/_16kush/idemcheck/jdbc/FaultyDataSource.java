@@ -10,6 +10,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.function.Supplier;
 import javax.sql.DataSource;
 
 /**
@@ -28,10 +29,18 @@ public final class FaultyDataSource {
     }
 
     public static DataSource wrap(DataSource target, FaultPlan plan, Timeline timeline) {
+        return wrap(target, () -> plan, () -> timeline);
+    }
+
+    /**
+     * For a DataSource that outlives one test, such as a Spring bean: the plan and timeline are
+     * read again for every new connection, so each test can install its own.
+     */
+    public static DataSource wrap(DataSource target, Supplier<FaultPlan> plan, Supplier<Timeline> timeline) {
         return proxy(DataSource.class, target, (method, args) -> {
             Object result = invoke(target, method, args);
             if (result instanceof Connection connection && method.getName().equals("getConnection")) {
-                return wrap(connection, plan, timeline);
+                return wrap(connection, plan.get(), timeline.get());
             }
             return result;
         });

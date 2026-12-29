@@ -26,6 +26,7 @@
         <module>idemcheck-http</module>
         <module>idemcheck-kafka</module>
         <module>idemcheck-junit5</module>
+        <module>idemcheck-examples</module>
     </modules>
 
     <properties>
@@ -37,6 +38,7 @@
         <postgresql.version>42.7.15</postgresql.version>
         <kafka.version>4.4.0</kafka.version>
         <opentelemetry.version>1.69.1</opentelemetry.version>
+        <spring-boot.version>3.5.16</spring-boot.version>
     </properties>
 
     <dependencyManagement>

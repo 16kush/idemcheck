@@ -36,12 +36,23 @@ public final class Shooter {
 
     /** One result per copy, indexed by request id. */
     public List<Result> fire(HttpRequest request, Schedule schedule) throws InterruptedException {
+        return fire(java.util.Collections.nCopies(schedule.parties(), request), schedule);
+    }
+
+    /**
+     * Request {@code i} is sent as request id {@code i}. Use it to mix variants of one request,
+     * such as the same idempotency key with a changed body.
+     */
+    public List<Result> fire(List<HttpRequest> requests, Schedule schedule) throws InterruptedException {
+        if (requests.size() != schedule.parties()) {
+            throw new IllegalArgumentException(requests.size() + " requests for a schedule of " + schedule.parties());
+        }
         SeededBarrier barrier = new SeededBarrier(schedule, timeout);
         List<Future<Result>> futures = new ArrayList<>();
         try (ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor()) {
             for (int id = 0; id < schedule.parties(); id++) {
                 int requestId = id;
-                futures.add(pool.submit(() -> send(request, requestId, barrier)));
+                futures.add(pool.submit(() -> send(requests.get(requestId), requestId, barrier)));
             }
         }
         List<Result> results = new ArrayList<>();
