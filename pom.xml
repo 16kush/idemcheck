@@ -23,6 +23,8 @@
     <modules>
         <module>idemcheck-core</module>
         <module>idemcheck-jdbc</module>
+        <module>idemcheck-http</module>
+        <module>idemcheck-kafka</module>
     </modules>
 
     <properties>
@@ -32,6 +34,8 @@
         <assertj.version>3.27.0</assertj.version>
         <testcontainers.version>2.0.5</testcontainers.version>
         <postgresql.version>42.7.15</postgresql.version>
+        <kafka.version>4.4.0</kafka.version>
+        <opentelemetry.version>1.69.1</opentelemetry.version>
     </properties>
 
     <dependencyManagement>
