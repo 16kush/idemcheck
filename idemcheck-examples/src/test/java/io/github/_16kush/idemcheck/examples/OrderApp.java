@@ -2,13 +2,20 @@ package io.github._16kush.idemcheck.examples;
 
 import io.github._16kush.idemcheck.core.FaultPlan;
 import io.github._16kush.idemcheck.core.Redactor;
+import io.github._16kush.idemcheck.core.RequestContext;
 import io.github._16kush.idemcheck.core.Timeline;
 import io.github._16kush.idemcheck.jdbc.FaultyDataSource;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * The service under test: a small order API. Each bug pattern has its own package with a broken
@@ -43,6 +50,32 @@ public class OrderApp {
     @Bean
     static Faults faults() {
         return new Faults();
+    }
+
+    /** Tags the server's work with the shooter's request id, so the timeline lines up client and server steps. */
+    @Bean
+    static OncePerRequestFilter requestContext() {
+        return new OncePerRequestFilter() {
+            @Override
+            protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+                    throws ServletException, IOException {
+                String id = request.getHeader(RequestContext.HEADER);
+                if (id == null) {
+                    chain.doFilter(request, response);
+                    return;
+                }
+                try {
+                    RequestContext.call(Integer.parseInt(id), () -> {
+                        chain.doFilter(request, response);
+                        return null;
+                    });
+                } catch (IOException | ServletException | RuntimeException e) {
+                    throw e;
+                } catch (Exception e) {
+                    throw new ServletException(e);
+                }
+            }
+        };
     }
 
     /** Wraps Spring Boot's pooled DataSource, so commits go through idemcheck. */
