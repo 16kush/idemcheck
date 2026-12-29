@@ -25,6 +25,7 @@
         <module>idemcheck-jdbc</module>
         <module>idemcheck-http</module>
         <module>idemcheck-kafka</module>
+        <module>idemcheck-junit5</module>
     </modules>
 
     <properties>
